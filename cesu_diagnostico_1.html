@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autoevaluación Institucional – UNIPAZ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface2: #f0f4f8;
+    --border: #d1dbe8;
+    --primary: #1a5276;
+    --primary-light: #2471a3;
+    --accent: #148f77;
+    --accent-light: #1abc9c;
+    --warn: #e67e22;
+    --danger: #c0392b;
+    --text: #1c2833;
+    --text2: #566573;
+    --text3: #99a3a4;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  [data-theme="dark"] {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --primary: #58a6ff;
+    --primary-light: #79c0ff;
+    --accent: #3fb950;
+    --accent-light: #56d364;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #484f58;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-brand .logo {
+    width: 42px; height: 42px; border-radius: 8px;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; color: #fff;
+  }
+  .header-brand h1 { font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
+  .header-brand p { font-size: 0.72rem; opacity: 0.8; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-icon {
+    background: rgba(255,255,255,0.15); border: none; color: #fff;
+    padding: 7px 12px; border-radius: 7px; cursor: pointer;
+    font-size: 0.8rem; display: flex; align-items: center; gap: 5px;
+    transition: background 0.2s;
+  }
+  .btn-icon:hover { background: rgba(255,255,255,0.28); }
+  .progress-bar-wrap {
+    background: rgba(0,0,0,0.25);
+    height: 4px; width: 100%;
+  }
+  .progress-bar-fill {
+    background: var(--accent-light);
+    height: 4px;
+    transition: width 0.4s;
+  }
+
+  /* ── LAYOUT ── */
+  .app-body {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 74px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    max-height: calc(100vh - 74px);
+    position: sticky; top: 74px;
+  }
+  .sidebar-section { padding: 16px 12px 8px; }
+  .sidebar-title {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text3); padding: 0 8px 8px;
+  }
+  .factor-btn {
+    width: 100%; text-align: left; padding: 9px 12px;
+    border: none; background: transparent; cursor: pointer;
+    border-radius: 8px; color: var(--text); font-size: 0.82rem;
+    display: flex; align-items: center; gap: 9px;
+    transition: background 0.15s, color 0.15s;
+    line-height: 1.3;
+  }
+  .factor-btn:hover { background: var(--surface2); }
+  .factor-btn.active {
+    background: #e8f4fd; color: var(--primary);
+    font-weight: 600;
+  }
+  [data-theme="dark"] .factor-btn.active {
+    background: rgba(88,166,255,0.12);
+  }
+  .factor-btn .f-num {
+    min-width: 26px; height: 26px; border-radius: 6px;
+    background: var(--surface2); display: flex; align-items: center;
+    justify-content: center; font-size: 0.72rem; font-weight: 700;
+    color: var(--text2);
+  }
+  .factor-btn.active .f-num {
+    background: var(--primary); color: #fff;
+  }
+  .factor-btn .f-score {
+    margin-left: auto; font-size: 0.75rem; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px;
+    background: var(--surface2);
+  }
+  .score-high { background: #d5f5e3 !important; color: #1e8449 !important; }
+  .score-mid  { background: #fef9e7 !important; color: #d68910 !important; }
+  .score-low  { background: #fdedec !important; color: #c0392b !important; }
+  [data-theme="dark"] .score-high { background: rgba(62,180,80,0.2) !important; color: #56d364 !important; }
+  [data-theme="dark"] .score-mid  { background: rgba(210,140,0,0.2) !important; color: #e3b341 !important; }
+  [data-theme="dark"] .score-low  { background: rgba(192,57,43,0.2) !important; color: #f85149 !important; }
+
+  /* ── MAIN CONTENT ── */
+  .main-content { padding: 24px; overflow-y: auto; }
+
+  /* IDENTIFICATION CARD */
+  .id-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .id-card h2 {
+    font-size: 0.95rem; font-weight: 700; color: var(--primary);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .id-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .id-grid label {
+    font-size: 0.75rem; font-weight: 600; color: var(--text2);
+    display: block; margin-bottom: 4px;
+  }
+  .id-grid input, .id-grid select {
+    width: 100%; padding: 8px 10px;
+    border: 1px solid var(--border); border-radius: 7px;
+    font-size: 0.85rem; background: var(--surface); color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .id-grid input:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(36,113,163,0.12);
+  }
+
+  /* FACTOR HEADER */
+  .factor-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff; border-radius: var(--radius);
+    padding: 18px 22px; margin-bottom: 18px;
+    box-shadow: var(--shadow-md);
+  }
+  .factor-header h2 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .factor-header p { font-size: 0.8rem; opacity: 0.85; line-height: 1.5; }
+  .factor-meta {
+    display: flex; gap: 16px; margin-top: 12px;
+    font-size: 0.78rem;
+  }
+  .factor-meta span {
+    background: rgba(255,255,255,0.18);
+    padding: 3px 10px; border-radius: 20px;
+  }
+
+  /* CHARACTERISTIC CARD */
+  .char-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .char-card:hover { box-shadow: var(--shadow-md); }
+  .char-header {
+    padding: 14px 18px;
+    display: flex; align-items: flex-start; gap: 12px;
+    cursor: pointer;
+    background: var(--surface);
+    border-bottom: 1px solid transparent;
+    transition: background 0.15s;
+  }
+  .char-header:hover { background: var(--surface2); }
+  .char-card.open .char-header { border-bottom-color: var(--border); }
+  .char-num {
+    min-width: 32px; height: 32px; border-radius: 8px;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 800; flex-shrink: 0;
+  }
+  .char-title { font-size: 0.85rem; font-weight: 600; line-height: 1.4; flex: 1; }
+  .char-summary {
+    display: flex; gap: 10px; align-items: center; margin-left: auto; flex-shrink: 0;
+  }
+  .char-score-pill {
+    padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+    background: var(--surface2); color: var(--text2);
+  }
+  .char-chevron {
+    color: var(--text3); font-size: 0.75rem;
+    transition: transform 0.2s;
+  }
+  .char-card.open .char-chevron { transform: rotate(180deg); }
+
+  .char-body { display: none; padding: 18px; }
+  .char-card.open .char-body { display: block; }
+
+  .char-desc {
+    font-size: 0.8rem; color: var(--text2); line-height: 1.6;
+    background: var(--surface2); border-radius: 7px;
+    padding: 10px 14px; margin-bottom: 16px;
+  }
+
+  .form-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-bottom: 16px;
+  }
+  .form-group { }
+  .form-group label {
+    font-size: 0.75rem; font-weight: 600; color: var(--text2);
+    display: block; margin-bottom: 6px;
+  }
+
+  /* RATING SCALE */
+  .rating-scale {
+    display: flex; gap: 6px;
+  }
+  .rating-scale input { display: none; }
+  .rating-scale label {
+    width: 40px; height: 40px; border-radius: 8px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text2);
+  }
+  .rating-scale label:hover { border-color: var(--primary-light); color: var(--primary); }
+  .rating-scale input:checked + label {
+    background: var(--primary); border-color: var(--primary);
+    color: #fff; transform: scale(1.08);
+  }
+  .rating-scale label[for$="-1"]:hover,  .rating-scale input[value="1"]:checked + label { background: #e74c3c; border-color: #e74c3c; }
+  .rating-scale label[for$="-2"]:hover,  .rating-scale input[value="2"]:checked + label { background: #e67e22; border-color: #e67e22; }
+  .rating-scale label[for$="-3"]:hover,  .rating-scale input[value="3"]:checked + label { background: #f1c40f; border-color: #f1c40f; color: #222; }
+  .rating-scale label[for$="-4"]:hover,  .rating-scale input[value="4"]:checked + label { background: #2ecc71; border-color: #2ecc71; }
+  .rating-scale label[for$="-5"]:hover,  .rating-scale input[value="5"]:checked + label { background: #27ae60; border-color: #27ae60; }
+
+  .weight-input {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 7px;
+    font-size: 0.85rem; background: var(--surface); color: var(--text);
+    outline: none; transition: border-color 0.2s;
+  }
+  .weight-input:focus { border-color: var(--primary-light); }
+
+  textarea.justif {
+    width: 100%; min-height: 80px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 7px;
+    font-size: 0.82rem; background: var(--surface); color: var(--text);
+    resize: vertical; outline: none; line-height: 1.5;
+    font-family: inherit; transition: border-color 0.2s;
+  }
+  textarea.justif:focus { border-color: var(--primary-light); }
+
+  /* EVIDENCE CHECKLIST */
+  .evidence-section { margin-top: 4px; }
+  .evidence-section > label {
+    font-size: 0.75rem; font-weight: 600; color: var(--text2);
+    display: block; margin-bottom: 8px;
+  }
+  .evidence-list { display: flex; flex-direction: column; gap: 6px; }
+  .evidence-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 10px; border-radius: 7px;
+    background: var(--surface2); border: 1px solid var(--border);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .evidence-item:hover { background: #e8f4fd; }
+  [data-theme="dark"] .evidence-item:hover { background: rgba(88,166,255,0.1); }
+  .evidence-item input[type="checkbox"] { margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+  .evidence-item span {
+    font-size: 0.78rem; color: var(--text); line-height: 1.4;
+  }
+  .evidence-item.checked {
+    background: #d5f5e3; border-color: #a9dfbf;
+  }
+  [data-theme="dark"] .evidence-item.checked {
+    background: rgba(62,180,80,0.15); border-color: rgba(62,180,80,0.3);
+  }
+
+  /* RESULTS PANEL */
+  .results-panel {
+    display: none;
+  }
+  .results-panel.visible { display: block; }
+  .results-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .results-card h2 {
+    font-size: 1rem; font-weight: 700; color: var(--primary);
+    margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+  }
+  .overall-score {
+    text-align: center; padding: 20px;
+    background: linear-gradient(135deg, #1a5276, #2471a3);
+    border-radius: var(--radius); color: #fff; margin-bottom: 20px;
+  }
+  .overall-score .score-num {
+    font-size: 3.5rem; font-weight: 900; line-height: 1;
+  }
+  .overall-score .score-label { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+  .overall-score .score-cat {
+    font-size: 1rem; font-weight: 700; margin-top: 10px;
+    padding: 4px 16px; border-radius: 20px;
+    background: rgba(255,255,255,0.2); display: inline-block;
+  }
+
+  .factor-results-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .factor-result-item {
+    padding: 12px 14px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+  }
+  .factor-result-item .fr-label {
+    font-size: 0.72rem; color: var(--text2); margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .factor-result-item .fr-score {
+    font-size: 1.1rem; font-weight: 800;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .fr-bar {
+    flex: 1; height: 6px; border-radius: 3px;
+    background: var(--border); overflow: hidden;
+  }
+  .fr-bar-fill {
+    height: 6px; border-radius: 3px;
+    transition: width 0.5s;
+  }
+
+  .chart-wrap {
+    max-width: 480px; margin: 0 auto;
+  }
+
+  /* EXPORT BUTTONS */
+  .export-row {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .btn-export {
+    padding: 10px 18px; border-radius: 8px; border: none;
+    cursor: pointer; font-size: 0.84rem; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-export:hover { opacity: 0.88; }
+  .btn-export:active { transform: scale(0.97); }
+  .btn-csv { background: #27ae60; color: #fff; }
+  .btn-json { background: #2980b9; color: #fff; }
+  .btn-results { background: var(--primary); color: #fff; }
+
+  /* NAV BOTTOM */
+  .nav-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .btn-nav {
+    padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    font-size: 0.84rem; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-nav:hover { background: var(--surface2); }
+  .btn-nav.primary {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  .btn-nav.primary:hover { background: var(--primary-light); }
+  .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RATING LEGEND */
+  .rating-legend {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .rl-item {
+    font-size: 0.7rem; padding: 3px 8px; border-radius: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .rl-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* RESPONSIVE */
+  @media(max-width: 768px) {
+    .app-body { grid-template-columns: 1fr; }
+    .sidebar { max-height: none; position: static; }
+    .id-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .factor-results-grid { grid-template-columns: 1fr; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #1e8449; color: #fff;
+    padding: 12px 20px; border-radius: 8px; font-size: 0.85rem;
+    font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s; z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="logo">CNA</div>
+      <div>
+        <h1>Autoevaluación Institucional – UNIPAZ</h1>
+        <p>Instituto Universitario de la Paz &nbsp;·&nbsp; Acreditación Alta Calidad · Acuerdo 01 de 2025 – CESU</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="showResults()">📊 Ver Resultados</button>
+      <button class="btn-icon" onclick="toggleTheme()">🌙 Modo oscuro</button>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+  </div>
+</header>
+
+<!-- BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Factores (12)</div>
+      <div id="factorNav"></div>
+    </div>
+    <div class="sidebar-section" style="padding-bottom:20px">
+      <div class="sidebar-title">Acciones</div>
+      <button class="btn-icon" style="width:100%;margin-bottom:6px;justify-content:flex-start;background:var(--surface2);color:var(--text);border-radius:8px;padding:9px 12px" onclick="showResults()">📊 Ver resumen y gráfico</button>
+      <button class="btn-icon" style="width:100%;margin-bottom:6px;justify-content:flex-start;background:var(--surface2);color:var(--text);border-radius:8px;padding:9px 12px" onclick="exportCSV()">📥 Exportar CSV</button>
+      <button class="btn-icon" style="width:100%;justify-content:flex-start;background:var(--surface2);color:var(--text);border-radius:8px;padding:9px 12px" onclick="exportJSON()">📋 Exportar JSON</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ID CARD -->
+    <div class="id-card">
+      <h2>🎓 Identificación del Diagnóstico</h2>
+      <div class="id-grid">
+        <div>
+          <label>Programa académico evaluado</label>
+          <input type="text" id="programaNombre" placeholder="Ej: Ingeniería Ambiental">
+        </div>
+        <div>
+          <label>Tipo de programa académico</label>
+          <select id="tipoProgramas">
+            <option value="">— Seleccionar tipo —</option>
+            <option value="Técnica / Tecnología">Técnica / Tecnología</option>
+            <option value="Pregrado universitario">Pregrado universitario</option>
+            <option value="Especialización">Especialización</option>
+            <option value="Maestría">Maestría</option>
+            <option value="Doctorado">Doctorado</option>
+          </select>
+        </div>
+        <div>
+          <label>Nombre del evaluador / autoevaluador</label>
+          <input type="text" id="evaluadorNombre" placeholder="Ej: Dr. Juan Pérez">
+        </div>
+        <div>
+          <label>Fecha de evaluación</label>
+          <input type="date" id="fechaEval">
+        </div>
+      </div>
+    </div>
+
+    <!-- FACTOR CONTENT -->
+    <div id="factorContent"></div>
+
+    <!-- RESULTS PANEL -->
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-card">
+        <h2>📊 Resumen General del Diagnóstico</h2>
+        <div class="overall-score" id="overallScore"></div>
+        <div style="margin-bottom:16px">
+          <div class="rating-legend">
+            <div class="rl-item"><div class="rl-dot" style="background:#27ae60"></div> 4.5–5.0: Plenamente</div>
+            <div class="rl-item"><div class="rl-dot" style="background:#2ecc71"></div> 3.5–4.4: En alto grado</div>
+            <div class="rl-item"><div class="rl-dot" style="background:#f1c40f"></div> 2.5–3.4: Aceptablemente</div>
+            <div class="rl-item"><div class="rl-dot" style="background:#e67e22"></div> 1.5–2.4: Insatisfactoriamente</div>
+            <div class="rl-item"><div class="rl-dot" style="background:#e74c3c"></div> 1.0–1.4: No se cumple</div>
+          </div>
+        </div>
+        <div class="factor-results-grid" id="factorResultsGrid"></div>
+      </div>
+
+      <div class="results-card">
+        <h2>🕸 Gráfico Radar – Estado por Factor</h2>
+        <div class="chart-wrap">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="results-card">
+        <h2>📤 Exportar Resultados</h2>
+        <div class="export-row">
+          <button class="btn-export btn-csv" onclick="exportCSV()">📥 Descargar CSV</button>
+          <button class="btn-export btn-json" onclick="exportJSON()">📋 Descargar JSON</button>
+          <button class="btn-export btn-results" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV BOTTOM -->
+    <div class="nav-bottom" id="navBottom">
+      <button class="btn-nav" id="btnPrev" onclick="navigate(-1)">◀ Factor anterior</button>
+      <button class="btn-nav primary" id="btnNext" onclick="navigate(1)">Factor siguiente ▶</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA: 12 Factores y 51 Características
+//  Fuente: Acuerdo 01 de 2025, CESU
+// ─────────────────────────────────────────────
+const FACTORES = [
+  {
+    id: 1, nombre: "Proyecto educativo del programa e identidad institucional",
+    desc: "Un programa académico de alta calidad se reconoce porque, a partir de una evidente cultura del mejoramiento permanente, define referentes filosóficos, pedagógicos y organizacionales en coherencia con sus políticas institucionales.",
+    peso: 10,
+    caracteristicas: [
+      {
+        id: 1, num: "C1",
+        nombre: "Proyecto educativo del programa",
+        desc: "El proyecto educativo del programa académico es coherente con la misión y la identidad institucional, así como con los campos de acción de las profesiones o disciplinas, y orienta el desarrollo de las labores formativas, académicas, docentes, de investigación-creación, de innovación, científicas, artísticas y culturales.",
+        evidencias: [
+          "Documento PEP (Proyecto Educativo del Programa) vigente y público",
+          "Coherencia entre misión institucional y objetivos del programa",
+          "Referentes filosóficos, pedagógicos y organizacionales documentados",
+          "Correspondencia con campos de acción disciplinar/profesional",
+          "El PEP es conocido por la comunidad académica"
+        ]
+      },
+      {
+        id: 2, num: "C2",
+        nombre: "Relevancia académica y pertinencia social del programa académico",
+        desc: "El programa académico responde a las necesidades locales, regionales, nacionales o internacionales previamente definidas y sustentadas, independientemente de la(s) modalidad(es) en la(las) que se oferta, su naturaleza y el reconocimiento que recibe.",
+        evidencias: [
+          "Estudio de pertinencia y necesidades del contexto regional/nacional",
+          "Articulación con el Plan de Desarrollo institucional, regional y nacional",
+          "Demanda de egresados en el mercado laboral documentada",
+          "Evidencias de impacto social del programa",
+          "Actualización curricular en respuesta al contexto"
+        ]
+      }
+    ]
+  },
+  {
+    id: 2, nombre: "Comunidad de estudiantes",
+    desc: "Un programa académico de alta calidad permite a sus estudiantes desarrollar, de manera individual y en entornos participativos, actitudes, capacidades, habilidades y conocimientos, durante su proceso de formación, en concordancia con sus fines filosóficos, pedagógicos y organizacionales.",
+    peso: 8,
+    caracteristicas: [
+      {
+        id: 3, num: "C3",
+        nombre: "Incidencia de las actividades de formación integral",
+        desc: "El programa académico da cuenta de la participación de los estudiantes en actividades de investigación, desarrollo tecnológico, innovación, creación e investigación-creación artística, cultural y deportiva, así como en proyectos de desarrollo social y ambiental.",
+        evidencias: [
+          "Registro de participación de estudiantes en semilleros de investigación",
+          "Actividades culturales, deportivas y de extensión documentadas",
+          "Proyectos de desarrollo social con participación estudiantil",
+          "Relaciones nacionales e internacionales con participación de estudiantes",
+          "Mecanismos de evaluación del impacto de la formación integral"
+        ]
+      },
+      {
+        id: 4, num: "C4",
+        nombre: "Orientación, acompañamiento y seguimiento a estudiantes",
+        desc: "El programa académico demuestra procesos de orientación, acompañamiento y seguimiento académico a sus estudiantes, con impacto evidente en su formación, permanencia y graduación, de acuerdo con la caracterización realizada al momento de su ingreso.",
+        evidencias: [
+          "Sistema de tutoría y acompañamiento académico implementado",
+          "Registro de caracterización de estudiantes al ingreso",
+          "Programas de orientación vocacional y adaptación universitaria",
+          "Métricas de impacto del acompañamiento en permanencia",
+          "Protocolos de atención diferencial según necesidades estudiantiles"
+        ]
+      },
+      {
+        id: 5, num: "C5",
+        nombre: "Estrategias pedagógicas para la autonomía y trabajo colaborativo con responsabilidad social",
+        desc: "El programa académico declara, evalúa, fomenta y desarrolla, durante el proceso de aprendizaje, las capacidades, habilidades y destrezas para el trabajo autónomo y el trabajo colaborativo de cada estudiante.",
+        evidencias: [
+          "Estrategias pedagógicas documentadas que fomenten la autonomía",
+          "Evidencias de trabajo colaborativo en el aula y fuera de ella",
+          "Mecanismos de evaluación del trabajo autónomo y colaborativo",
+          "Ambientes de aprendizaje que promuevan la colaboración",
+          "Estrategias de seguimiento y mejora continua pedagógica"
+        ]
+      },
+      {
+        id: 6, num: "C6",
+        nombre: "Políticas académicas y normativas: cultura de paz, antirracismo, perspectiva de género y atención a poblaciones diversas",
+        desc: "El programa académico da cuenta de la divulgación, aplicación y actualización de los reglamentos estudiantiles y las políticas académicas aprobadas, incluyendo deberes y derechos, régimen disciplinario, cultura de paz, tolerancia, antirracismo, perspectiva de género.",
+        evidencias: [
+          "Reglamento estudiantil vigente, divulgado y conocido",
+          "Política de género e inclusión aprobada e implementada",
+          "Estrategias para cultura de paz y tolerancia documentadas",
+          "Protocolos para atención a poblaciones con discapacidad",
+          "Evidencias de aplicación de las políticas en casos reales"
+        ]
+      },
+      {
+        id: 7, num: "C7",
+        nombre: "Estímulos y apoyos para todos los estudiantes y en atención a la diversidad, el pluralismo y la inclusión",
+        desc: "El programa académico demuestra el impacto de los beneficios otorgados a los estudiantes, a través de estímulos académicos, apoyos socioeconómicos y ajustes razonables, y demuestra la atención a la diversidad, el pluralismo y la inclusión.",
+        evidencias: [
+          "Programas de becas y apoyos socioeconómicos documentados",
+          "Estímulos académicos (monitorías, reconocimientos) vigentes",
+          "Ajustes razonables para personas con discapacidad implementados",
+          "Políticas y acciones de inclusión y diversidad",
+          "Datos de cobertura e impacto de los estímulos otorgados"
+        ]
+      }
+    ]
+  },
+  {
+    id: 3, nombre: "Comunidad de profesores",
+    desc: "Un programa académico de alta calidad se reconoce porque a partir de los referentes filosóficos, pedagógicos y organizacionales que dan identidad a su comunidad académica, establece las condiciones de formación académica, dedicación, tipo de vinculación, calidad y pertinencia de sus profesores.",
+    peso: 12,
+    caracteristicas: [
+      {
+        id: 8, num: "C8",
+        nombre: "Resultados de los procesos de selección, vinculación y permanencia de los profesores en el mejoramiento del programa",
+        desc: "La institución demuestra la aplicación transparente y eficaz de los criterios establecidos para los procesos de selección, vinculación y permanencia de sus profesores, y evalúa la incidencia en el mejoramiento del programa.",
+        evidencias: [
+          "Manual o reglamento de selección y vinculación docente vigente",
+          "Criterios de selección transparentes y aplicados sistemáticamente",
+          "Evaluación del impacto de la planta docente en resultados académicos",
+          "Políticas de permanencia y estabilidad del profesorado",
+          "Estadísticas de composición de la planta docente (TC, MT, HC)"
+        ]
+      },
+      {
+        id: 9, num: "C9",
+        nombre: "Estatuto, trayectoria y reconocimiento profesoral",
+        desc: "La institución demuestra la aplicación de un estatuto profesoral, o lo que hace sus veces, y sus efectos en la trayectoria profesoral, la inclusión, el reconocimiento de los méritos y el ascenso en el escalafón.",
+        evidencias: [
+          "Estatuto profesoral vigente y de conocimiento de la comunidad",
+          "Sistema de escalafón docente implementado",
+          "Reconocimientos y estímulos a méritos académicos documentados",
+          "Procesos de ascenso transparentes y aplicados",
+          "Evidencias de trayectoria profesoral de los docentes"
+        ]
+      },
+      {
+        id: 10, num: "C10",
+        nombre: "Planta profesoral para materializar el proyecto educativo del programa",
+        desc: "El programa académico cuenta, directamente o a través de la facultad, escuela o departamento respectivo, con un núcleo de profesores con la dedicación, formación y experiencia requeridos para el desarrollo de las labores formativas, académicas, docentes, de investigación-creación.",
+        evidencias: [
+          "Hoja de vida y perfil profesoral acorde con las necesidades del programa",
+          "Suficiencia de la planta docente para cubrir la oferta académica",
+          "Porcentaje adecuado de docentes de tiempo completo",
+          "Nivel de formación posgradual de la planta docente",
+          "Correspondencia entre experticia docente y áreas del programa"
+        ]
+      },
+      {
+        id: 11, num: "C11",
+        nombre: "Capacidades, procesos y resultados del desarrollo profesoral en coherencia con el proyecto educativo",
+        desc: "Se demuestran los resultados del desarrollo profesoral, en relación con las capacidades y procesos de la institución para responder a las necesidades y los objetivos de formación, la diversidad de los estudiantes, las modalidades del programa.",
+        evidencias: [
+          "Plan de desarrollo profesoral documentado e implementado",
+          "Programas de formación posgradual y actualización docente",
+          "Evidencias de movilidad académica de los profesores",
+          "Publicaciones, ponencias y producción intelectual de docentes",
+          "Resultados medibles del desarrollo profesoral"
+        ]
+      },
+      {
+        id: 12, num: "C12",
+        nombre: "Coherencia entre los estímulos a la trayectoria de los profesores del programa y el proyecto educativo",
+        desc: "La institución y el programa académico demuestran la divulgación, aplicación y actualización de criterios académicos en la política de estímulos que reconoce y favorece el ejercicio calificado de las labores formativas, académicas, docentes.",
+        evidencias: [
+          "Política de estímulos docentes publicada y actualizada",
+          "Asociación de estímulos a logros académicos y profesionales",
+          "Descarga académica por investigación o actividades misionales",
+          "Reconocimientos por producción intelectual o proyección social",
+          "Mecanismos de evaluación de la política de estímulos"
+        ]
+      },
+      {
+        id: 13, num: "C13",
+        nombre: "Producción, pertinencia, utilización e impacto de material docente",
+        desc: "Los profesores producen de manera individual y colaborativa con otros profesores de la institución, materiales propios del tipo de formación para el desarrollo de las diversas actividades académicas.",
+        evidencias: [
+          "Repositorio o banco de materiales didácticos propios",
+          "Guías, libros, artículos y material docente producido",
+          "Evaluación periódica de la pertinencia y calidad del material",
+          "Uso efectivo del material en los procesos formativos",
+          "Impacto del material en los resultados de aprendizaje"
+        ]
+      },
+      {
+        id: 14, num: "C14",
+        nombre: "Evaluación integral de profesores y sus efectos en el mejoramiento del programa",
+        desc: "El programa académico demuestra procesos periódicos y permanentes de evaluación integral de los profesores y de las redes de trabajo colaborativo, con alcance a las distintas actividades y desempeños en las labores formativas, académicas, docentes.",
+        evidencias: [
+          "Sistema de evaluación docente integral y periódico implementado",
+          "Participación de estudiantes y pares en la evaluación docente",
+          "Planes de mejora derivados de los procesos de evaluación",
+          "Resultados de evaluación vinculados a decisiones institucionales",
+          "Retroalimentación oportuna a los profesores evaluados"
+        ]
+      }
+    ]
+  },
+  {
+    id: 4, nombre: "Comunidad de egresados",
+    desc: "Un programa académico de alta calidad se fundamenta en unos referentes académicos, filosóficos, pedagógicos y de comportamiento, que le dan identidad a su comunidad académica, lo cual se pone de manifiesto en las redes que conforman sus egresados.",
+    peso: 7,
+    caracteristicas: [
+      {
+        id: 15, num: "C15",
+        nombre: "Seguimiento de los egresados, su caracterización y aportes en el mejoramiento del programa",
+        desc: "El programa académico da cuenta del seguimiento a la ubicación, realizaciones, redes, logros e impactos de sus egresados, de manera coherente con los fines de la institución y con sus propios fines.",
+        evidencias: [
+          "Sistema de seguimiento a egresados implementado y actualizado",
+          "Base de datos de egresados con información de trayectoria",
+          "Encuestas o instrumentos de seguimiento aplicados periódicamente",
+          "Aportes de egresados al mejoramiento curricular documentados",
+          "Redes de egresados activas y vinculadas al programa"
+        ]
+      },
+      {
+        id: 16, num: "C16",
+        nombre: "Impacto y reconocimientos obtenidos por los egresados en el medio social y el ámbito académico",
+        desc: "El programa académico evidencia el reconocimiento de la alta calidad de la formación recibida, el desempeño destacado y el aporte de los egresados a la solución de los problemas económicos, ambientales, tecnológicos, sociales y culturales.",
+        evidencias: [
+          "Egresados en cargos o posiciones destacadas documentados",
+          "Reconocimientos, premios o distinciones de egresados",
+          "Impacto social y productivo de egresados en la región",
+          "Estudios de empleabilidad y desempeño de egresados",
+          "Vinculación de egresados en docencia, investigación o extensión"
+        ]
+      }
+    ]
+  },
+  {
+    id: 5, nombre: "Aspectos académicos y evaluación",
+    desc: "Un programa académico de alta calidad define unos referentes académicos, filosóficos, curriculares, pedagógicos, evaluativos y organizacionales, que dan identidad a su comunidad académica y hacen posible el reconocimiento de esta como parte de la comunidad académica nacional e internacional.",
+    peso: 12,
+    caracteristicas: [
+      {
+        id: 17, num: "C17",
+        nombre: "Evaluación de la gestión curricular: integralidad, flexibilidad e interacción de las disciplinas",
+        desc: "El programa académico demuestra que su estructura curricular promueve la interacción con diferentes disciplinas, la formación en valores, la apropiación de conocimientos y métodos, y el desarrollo de las competencias, capacidades, habilidades y/o destrezas.",
+        evidencias: [
+          "Estructura curricular flexible con opciones de movilidad",
+          "Componentes interdisciplinares o transdisciplinares en el plan de estudios",
+          "Mecanismos de actualización y evaluación curricular periódica",
+          "Rutas de formación adaptadas a intereses y trayectorias estudiantiles",
+          "Articulación entre componentes del plan de estudios"
+        ]
+      },
+      {
+        id: 18, num: "C18",
+        nombre: "Coherencia de las estrategias pedagógicas con el proyecto educativo del programa académico",
+        desc: "El programa académico muestra coherencia entre las estrategias pedagógicas utilizadas, sus características y modalidad con el modelo pedagógico de la institución.",
+        evidencias: [
+          "Modelo pedagógico institucional documentado y apropiado por docentes",
+          "Estrategias didácticas coherentes con el modelo pedagógico",
+          "Evaluación de la coherencia entre pedagogía y objetivos de formación",
+          "Innovaciones pedagógicas documentadas e implementadas",
+          "Apropiación del modelo por parte de profesores y estudiantes"
+        ]
+      },
+      {
+        id: 19, num: "C19",
+        nombre: "Sistema de evaluación de estudiantes coherente con las transformaciones del aprendizaje y el contexto",
+        desc: "El programa académico cuenta con un sistema de evaluación de estudiantes basado en políticas y normas claras, universales y transparentes, que permite valorar los procesos y resultados académicos.",
+        evidencias: [
+          "Reglamento de evaluación claro, publicado y conocido por la comunidad",
+          "Diversidad de estrategias e instrumentos de evaluación",
+          "Coherencia entre evaluación y objetivos de aprendizaje",
+          "Mecanismos de retroalimentación oportuna a estudiantes",
+          "Ajustes de evaluación para personas con discapacidad"
+        ]
+      },
+      {
+        id: 20, num: "C20",
+        nombre: "Aportes del sistema de evaluación al mejoramiento curricular del programa",
+        desc: "El programa académico demuestra la existencia de un proceso de mejoramiento permanente, en el cual se evalúa, de manera periódica, el grado en que los estudiantes alcanzan los procesos y resultados académicos previstos.",
+        evidencias: [
+          "Análisis periódico de resultados académicos para mejora curricular",
+          "Ajustes curriculares derivados de los procesos de evaluación",
+          "Mecanismos de alerta temprana basados en resultados de evaluación",
+          "Informe de resultados académicos con análisis y planes de mejora",
+          "Participación de la comunidad en la evaluación del currículo"
+        ]
+      },
+      {
+        id: 21, num: "C21",
+        nombre: "Coherencia entre competencias, resultados académicos previstos y aspectos curriculares del PEP",
+        desc: "El programa académico demuestra coherencia entre las competencias, capacidades, habilidades y/o destrezas definidas, los procesos y resultados académicos y demás aspectos curriculares contemplados en el proyecto educativo.",
+        evidencias: [
+          "Perfil de egreso claramente definido y público",
+          "Mapa de competencias articulado al plan de estudios",
+          "Evaluación de alcance de competencias en diferentes momentos del programa",
+          "Coherencia entre competencias y actividades de aprendizaje",
+          "Retroalimentación del sector productivo sobre el perfil de egreso"
+        ]
+      }
+    ]
+  },
+  {
+    id: 6, nombre: "Permanencia y graduación",
+    desc: "El programa académico implementa acciones que promueven la permanencia y la graduación de los estudiantes en los tiempos establecidos curricularmente, teniendo como referente políticas institucionales y del orden nacional.",
+    peso: 8,
+    caracteristicas: [
+      {
+        id: 22, num: "C22",
+        nombre: "Impacto de las políticas y estrategias implementadas para la permanencia y la graduación",
+        desc: "El programa académico demuestra la existencia, los resultados y las evidencias de impacto de las políticas de bienestar, permanencia y graduación, de los programas de apoyo que pueden tener.",
+        evidencias: [
+          "Políticas de permanencia y graduación documentadas e implementadas",
+          "Programas de inducción y adaptación universitaria",
+          "Acompañamiento vocacional y orientación para trabajo de grado",
+          "Datos de tasas de permanencia y graduación oportuna",
+          "Evidencias de impacto de las estrategias implementadas"
+        ]
+      },
+      {
+        id: 23, num: "C23",
+        nombre: "Caracterización y atención de estudiantes a través de sistemas y programas de permanencia",
+        desc: "El programa académico demuestra el impacto de la caracterización de sus estudiantes, en cuanto a condiciones de ingreso, desempeño y permanencia. El sistema de alertas tempranas da cuenta de su efectividad.",
+        evidencias: [
+          "Sistema de caracterización socioeconómica y académica de estudiantes",
+          "Sistema de alertas tempranas implementado y funcional",
+          "Rutas de atención diferencial para estudiantes en riesgo",
+          "Estadísticas de deserción por causas identificadas",
+          "Efectividad de las acciones de retención documentada"
+        ]
+      },
+      {
+        id: 24, num: "C24",
+        nombre: "Evolución de los ajustes curriculares como resultado de los programas de permanencia y graduación",
+        desc: "El programa académico demuestra la evolución de los ajustes en sus aspectos curriculares, a partir del análisis del seguimiento, entre otros, de los programas de permanencia, las líneas base de las alertas tempranas y las cifras y tiempos de graduación.",
+        evidencias: [
+          "Ajustes curriculares basados en análisis de permanencia y deserción",
+          "Revisión periódica del plan de estudios con criterio de graduación oportuna",
+          "Datos históricos de tiempos de graduación y análisis de tendencias",
+          "Medidas curriculares de flexibilización para facilitar la graduación",
+          "Planes de mejora con metas de reducción de deserción"
+        ]
+      },
+      {
+        id: 25, num: "C25",
+        nombre: "Contribución de los mecanismos de selección a la reducción de la deserción y la graduación oportuna",
+        desc: "El programa académico demuestra el análisis y contribución de los mecanismos de selección en el desarrollo de actividades orientadas a la reducción de la deserción y a la graduación oportuna.",
+        evidencias: [
+          "Criterios de admisión coherentes con el perfil de ingreso",
+          "Análisis de la relación entre proceso de admisión y permanencia",
+          "Ajustes a los mecanismos de selección derivados de análisis de datos",
+          "Mecanismos de nivelación para estudiantes admitidos con brechas",
+          "Datos de deserción por cohorte y análisis por proceso de admisión"
+        ]
+      }
+    ]
+  },
+  {
+    id: 7, nombre: "Proyección e interacción con el entorno",
+    desc: "Un programa académico de alta calidad fortalece su relacionamiento con las comunidades locales, regionales, nacionales e internacionales, para el desarrollo de labores formativas, académicas, docentes, de investigación-creación, de innovación, científicas, artísticas y culturales.",
+    peso: 8,
+    caracteristicas: [
+      {
+        id: 26, num: "C26",
+        nombre: "Inserción del programa en contextos académicos locales, regionales, nacionales e internacionales",
+        desc: "El programa académico da cuenta de que en la reflexión, organización y actualización de sus aspectos curriculares toma como referencia las tendencias, el estado del arte de la disciplina o profesión y los indicadores de calidad reconocidos por la comunidad académica.",
+        evidencias: [
+          "Referenciación con programas nacionales e internacionales de alta calidad",
+          "Actualización curricular basada en tendencias de la disciplina",
+          "Membresías en redes académicas nacionales e internacionales",
+          "Participación en eventos académicos de alto nivel",
+          "Convenios de movilidad estudiantil y docente activos"
+        ]
+      },
+      {
+        id: 27, num: "C27",
+        nombre: "Resultados y logros de la cooperación con comunidades locales, regionales, nacionales y extranjeras",
+        desc: "El programa académico demuestra el impacto de la cooperación de profesores y estudiantes con otras instituciones o entidades locales, regionales, nacionales y extranjeras.",
+        evidencias: [
+          "Proyectos de cooperación interinstitucional documentados y activos",
+          "Convenios de cooperación académica con resultados verificables",
+          "Publicaciones o productos conjuntos con instituciones aliadas",
+          "Intercambios y misiones académicas realizadas",
+          "Impacto de la cooperación en el posicionamiento del programa"
+        ]
+      },
+      {
+        id: 28, num: "C28",
+        nombre: "Efectos de las políticas para el desarrollo de habilidades comunicativas en una o varias lenguas",
+        desc: "El programa académico demuestra el efecto de las políticas y estrategias implementadas para el desarrollo de las competencias comunicativas, en una o varias lenguas.",
+        evidencias: [
+          "Política de bilingüismo o multilingüismo implementada",
+          "Cursos o actividades de segunda lengua integradas al currículo",
+          "Nivel de competencia lingüística de estudiantes y egresados",
+          "Apoyo institucional para certificaciones en lengua extranjera",
+          "Materiales y recursos en lengua extranjera disponibles"
+        ]
+      },
+      {
+        id: 29, num: "C29",
+        nombre: "Impacto y aportes de la proyección e interacción social en diferentes contextos",
+        desc: "El programa académico identifica y da cuenta de los diferentes impactos y aportes del programa en las actividades de extensión, proyección social e interacción en general con las comunidades y sus contextos.",
+        evidencias: [
+          "Proyectos de extensión y proyección social activos y documentados",
+          "Impacto medible de la proyección social en comunidades",
+          "Participación de estudiantes y docentes en actividades de extensión",
+          "Reconocimiento del programa en la región por su impacto social",
+          "Informes de actividades de extensión con resultados"
+        ]
+      }
+    ]
+  },
+  {
+    id: 8, nombre: "Aportes de la investigación, innovación, desarrollo tecnológico y creación",
+    desc: "Un programa académico de alta calidad demuestra que contribuye a la formación de un espíritu investigativo, artístico, creativo e innovador, que favorece en el estudiante una aproximación crítica y permanente al estado del arte.",
+    peso: 10,
+    caracteristicas: [
+      {
+        id: 30, num: "C30",
+        nombre: "Capacidades y procesos para la consolidación de la investigación, innovación y creación en el programa",
+        desc: "El programa académico demuestra que los profesores realizan actividades de investigación, desarrollo tecnológico, innovación o creación, reconocidas por el Sistema Nacional de Ciencia y Tecnología.",
+        evidencias: [
+          "Grupos de investigación activos y clasificados en Minciencias",
+          "Proyectos de investigación en curso con financiación",
+          "Líneas de investigación articuladas al programa",
+          "Semilleros de investigación activos con participación estudiantil",
+          "Política de investigación institucional que apoya el programa"
+        ]
+      },
+      {
+        id: 31, num: "C31",
+        nombre: "Identificación de resultados, logros e impactos de la investigación en los contextos del programa",
+        desc: "El programa académico evidencia que los productos resultantes de la investigación, el desarrollo tecnológico, la innovación y la creación enriquecen los aspectos curriculares, fortalecen la formación de los estudiantes.",
+        evidencias: [
+          "Publicaciones científicas en revistas indexadas del grupo de investigación",
+          "Patentes, registros o protecciones de propiedad intelectual",
+          "Resultados de investigación incorporados al currículo",
+          "Impacto social o tecnológico de productos de investigación",
+          "Base de datos o repositorio de resultados de investigación"
+        ]
+      },
+      {
+        id: 32, num: "C32",
+        nombre: "Coherencia de las líneas de investigación con el proyecto educativo del programa académico",
+        desc: "El programa académico demuestra que existe una relación coherente entre las líneas de investigación y los avances alcanzados en el periodo de observación con las declaraciones de su proyecto educativo de programa.",
+        evidencias: [
+          "Líneas de investigación alineadas con el PEP y el currículo",
+          "Correspondencia entre énfasis del programa y proyectos investigativos",
+          "Avances documentados en las líneas de investigación declaradas",
+          "Vinculación de las líneas de investigación con la docencia",
+          "Reconocimiento externo de las líneas de investigación"
+        ]
+      },
+      {
+        id: 33, num: "C33",
+        nombre: "Resultados de la formación para la investigación, desarrollo tecnológico, la innovación y la creación",
+        desc: "El programa académico demuestra los resultados de la interacción profesor-estudiante en el desarrollo de capacidades de indagación y búsqueda, pensamiento crítico, creativo e innovador.",
+        evidencias: [
+          "Trabajos de grado de carácter investigativo con resultados relevantes",
+          "Publicaciones o ponencias con autoría estudiantil",
+          "Premio o reconocimientos a investigaciones estudiantiles",
+          "Formación en metodología de investigación integrada al currículo",
+          "Proyectos de investigación aplicada con participación estudiantil"
+        ]
+      },
+      {
+        id: 34, num: "C34",
+        nombre: "Uso de los resultados de investigación en el mejoramiento del programa",
+        desc: "El programa académico da cuenta del uso de los resultados de investigación, el desarrollo tecnológico, la innovación y/o la creación en el mejoramiento del programa.",
+        evidencias: [
+          "Sistematización del uso de resultados de investigación en el currículo",
+          "Actualización del PEP con base en hallazgos de investigación",
+          "Documentación del proceso de transferencia investigativa al currículo",
+          "Casos documentados de aplicación de investigación al mejoramiento",
+          "Mecanismos institucionales para este proceso establecidos"
+        ]
+      },
+      {
+        id: 35, num: "C35",
+        nombre: "Impacto de la investigación en el contexto en que se ofrece el programa",
+        desc: "El programa académico da cuenta de los impactos generados en su contexto o entorno, de los resultados alcanzados en el periodo de observación, de los desarrollos de los proyectos de investigación.",
+        evidencias: [
+          "Proyectos con impacto verificable en comunidades o sector productivo",
+          "Alianzas con empresas o entidades para investigación aplicada",
+          "Transferencia de tecnología o conocimiento al sector externo",
+          "Reconocimiento regional o nacional del impacto investigativo",
+          "Informes de impacto de los proyectos de investigación"
+        ]
+      }
+    ]
+  },
+  {
+    id: 9, nombre: "Bienestar de la comunidad académica del programa",
+    desc: "Un programa académico de alta calidad da cuenta de la implementación de los programas y protocolos de bienestar institucional pertinentes y adecuados a las necesidades de su comunidad académica, y de su impacto.",
+    peso: 6,
+    caracteristicas: [
+      {
+        id: 36, num: "C36",
+        nombre: "Evolución y evaluación de los programas de bienestar en el marco del pluralismo, diversidad e inclusión",
+        desc: "El programa académico demuestra la implementación de políticas y protocolos de bienestar, definidos institucionalmente, a través de la evolución y evaluación de los programas y servicios que buscan el desarrollo humano.",
+        evidencias: [
+          "Política de bienestar institucional vigente y conocida",
+          "Programas de bienestar activos para estudiantes, docentes y personal",
+          "Evaluación periódica del impacto de los programas de bienestar",
+          "Servicios de salud, psicología y orientación disponibles",
+          "Inclusión de perspectiva de diversidad en programas de bienestar"
+        ]
+      },
+      {
+        id: 37, num: "C37",
+        nombre: "Incidencia de las actividades de bienestar en la formación integral y calidad de vida de estudiantes",
+        desc: "El programa académico identifica y da cuenta de los diferentes impactos y aportes de las actividades de bienestar en la formación integral y en la calidad de vida de los estudiantes, desde la admisión hasta la graduación.",
+        evidencias: [
+          "Datos de participación estudiantil en programas de bienestar",
+          "Medición del impacto de bienestar en rendimiento académico",
+          "Actividades culturales, deportivas y recreativas ofertadas",
+          "Seguimiento de la calidad de vida estudiantil documentado",
+          "Estrategias de bienestar integradas al proceso formativo"
+        ]
+      },
+      {
+        id: 38, num: "C38",
+        nombre: "Adaptación de los programas de bienestar a las condiciones particulares del programa",
+        desc: "El programa académico da cuenta de los mecanismos y ejercicios de evaluación y de las adaptaciones realizadas para atender a las condiciones particulares de su entorno y de los miembros de su comunidad.",
+        evidencias: [
+          "Diagnóstico de necesidades particulares de la comunidad del programa",
+          "Adaptaciones de programas de bienestar a modalidad o contexto del programa",
+          "Infraestructura de bienestar accesible y apropiada",
+          "Participación de la comunidad en diseño de programas de bienestar",
+          "Mecanismos de evaluación y ajuste de los programas"
+        ]
+      }
+    ]
+  },
+  {
+    id: 10, nombre: "Recursos físicos, tecnológicos, medios educativos y ambientes de aprendizaje",
+    desc: "Un programa académico de alta calidad dispone y usa recursos pertinentes requeridos para dar cumplimiento al proyecto educativo, de acuerdo con sus objetivos, características y modalidad.",
+    peso: 7,
+    caracteristicas: [
+      {
+        id: 39, num: "C39",
+        nombre: "Evolución y evaluación de los medios educativos que soportan los ambientes de aprendizaje",
+        desc: "El programa académico dispone los medios educativos necesarios para el desarrollo de los procesos formativos y ha puesto en marcha programas de mejoramiento, actualización y evaluación de estos medios.",
+        evidencias: [
+          "Inventario actualizado de medios educativos y recursos tecnológicos",
+          "Plan de mejoramiento y actualización de medios educativos",
+          "Evaluación periódica de la pertinencia y suficiencia de los medios",
+          "Acceso de estudiantes y docentes a los medios educativos",
+          "Estrategias de uso efectivo de los medios en el proceso formativo"
+        ]
+      },
+      {
+        id: 40, num: "C40",
+        nombre: "Aporte de los medios educativos en los procesos y resultados académicos atendiendo el contexto",
+        desc: "El programa académico demuestra la disponibilidad, acceso, uso y apropiación, por parte de los estudiantes, de espacios, recursos, herramientas y equipos para enriquecer los procesos de enseñanza y aprendizaje.",
+        evidencias: [
+          "Recursos tecnológicos disponibles para todos los estudiantes",
+          "Plataformas virtuales de aprendizaje implementadas y en uso",
+          "Laboratorios, talleres o simuladores según naturaleza del programa",
+          "Evaluación del uso y apropiación de medios por parte de estudiantes",
+          "Coherencia entre medios disponibles y metodología del programa"
+        ]
+      },
+      {
+        id: 41, num: "C41",
+        nombre: "Evolución de la suficiencia y calidad de los medios educativos y recursos bibliográficos",
+        desc: "El programa académico demuestra la evolución y suficiencia de los medios educativos, recursos bibliográficos y de información, plataformas informáticas y los equipos computacionales y de telecomunicaciones actualizados.",
+        evidencias: [
+          "Biblioteca o colección bibliográfica actualizada y pertinente al programa",
+          "Suscripciones a bases de datos especializadas activas",
+          "Equipos de cómputo con software licenciado y actualizado",
+          "Conectividad y acceso a internet en instalaciones del programa",
+          "Bibliografía actualizada en los syllabus de las asignaturas"
+        ]
+      },
+      {
+        id: 42, num: "C42",
+        nombre: "Evolución, suficiencia y evaluación de la infraestructura física y tecnológica del programa",
+        desc: "El programa académico demuestra la evolución, suficiencia y evaluación de los espacios físicos, aulas, laboratorios, talleres, centros de simulación, plataformas tecnológicas, recursos tecnológicos, biblioteca y salas de estudio.",
+        evidencias: [
+          "Espacios físicos suficientes y adecuados para la comunidad académica",
+          "Infraestructura accesible para personas con discapacidad",
+          "Evaluación de la infraestructura con planes de mantenimiento y mejora",
+          "Plataformas tecnológicas institucionales que soportan el programa",
+          "Evolución documentada de la infraestructura en el periodo de observación"
+        ]
+      }
+    ]
+  },
+  {
+    id: 11, nombre: "Organización, administración y financiación del programa académico",
+    desc: "Un programa académico de alta calidad cuenta con una estructura administrativa y de procesos de gestión que estén al servicio de las labores formativas, académicas, docentes, de investigación-creación, de innovación, científicas, artísticas y culturales.",
+    peso: 6,
+    caracteristicas: [
+      {
+        id: 43, num: "C43",
+        nombre: "Identificación de los logros y resultados de la organización y la gestión del programa",
+        desc: "El programa académico cuenta con una estructura organizacional con cuerpo(s) colegiado(s) donde participan representantes de los profesores, los estudiantes y los egresados, y tiene implementados mecanismos administrativos para identificar logros y resultados.",
+        evidencias: [
+          "Estructura organizacional del programa definida y conocida",
+          "Comité curricular u órgano colegiado con representación estudiantil, docente y de egresados",
+          "Actas de reuniones del comité curricular o equivalente",
+          "Mecanismos de gestión que evidencian resultados y logros",
+          "Rendición de cuentas periódica de la gestión del programa"
+        ]
+      },
+      {
+        id: 44, num: "C44",
+        nombre: "Evolución y evaluación de la sostenibilidad, recursos y capacidades del programa con el PEP",
+        desc: "El programa académico muestra la evolución y evaluación de la sostenibilidad de las capacidades institucionales en materia de recursos humanos, técnicos, tecnológicos, bibliográficos y de laboratorios.",
+        evidencias: [
+          "Plan de desarrollo del programa con recursos y metas definidas",
+          "Análisis de sostenibilidad de los recursos del programa",
+          "Evidencias de inversión institucional en el desarrollo del programa",
+          "Evolución de la planta docente y recursos en el periodo de observación",
+          "Planes de mejora con recursos asignados"
+        ]
+      },
+      {
+        id: 45, num: "C45",
+        nombre: "Liderazgo en la dirección y gestión",
+        desc: "La dirección y los comités muestran su liderazgo en la gestión, a través de orientaciones en las que participan profesores, estudiantes y egresados, que contribuyen a la dinámica administrativa y académica.",
+        evidencias: [
+          "Perfil de liderazgo del director o coordinador del programa",
+          "Participación efectiva de la comunidad en la gestión académica",
+          "Planes operativos y de mejora liderados desde la dirección",
+          "Procesos y procedimientos académico-administrativos claros y conocidos",
+          "Evaluación de la gestión directiva del programa"
+        ]
+      },
+      {
+        id: 46, num: "C46",
+        nombre: "Sistemas de comunicación e información actualizados, accesibles y oportunos en el mejoramiento",
+        desc: "El programa académico muestra que cuenta con mecanismos que facilitan la comunicación entre todos los miembros de su comunidad y con sistemas de información establecidos y accesibles.",
+        evidencias: [
+          "Plataforma de comunicación interna del programa activa",
+          "Sistemas de información académica accesibles a estudiantes y docentes",
+          "Canales oficiales de difusión de información del programa",
+          "Protocolos de comunicación y gestión de información establecidos",
+          "Políticas de protección de datos personales implementadas"
+        ]
+      },
+      {
+        id: 47, num: "C47",
+        nombre: "Consolidación de los recursos y capacidades coherentes con la evolución del programa",
+        desc: "El programa académico muestra la consolidación de los recursos y capacidades, coherentes con la evolución del programa, necesarios para favorecer la permanencia, el desarrollo académico y la graduación de los estudiantes.",
+        evidencias: [
+          "Coherencia entre capacidades del programa y metas de graduación",
+          "Recursos consolidados para atender la demanda estudiantil",
+          "Proyecciones de crecimiento del programa con base en sostenibilidad",
+          "Alianzas o convenios que fortalecen las capacidades del programa",
+          "Gestión de recursos orientada al cumplimiento del PEP"
+        ]
+      },
+      {
+        id: 48, num: "C48",
+        nombre: "Identificación de la sostenibilidad financiera del programa académico",
+        desc: "El programa académico dispone de recursos financieros para su funcionamiento e inversión, de acuerdo con sus características y modalidad, así como con la naturaleza jurídica de la institución, su identidad, misión, tipología y contexto.",
+        evidencias: [
+          "Presupuesto asignado al programa documentado y suficiente",
+          "Fuentes de financiación del programa identificadas y estables",
+          "Inversión en mejoramiento académico demostrable",
+          "Estado financiero que garantiza la continuidad del programa",
+          "Políticas de uso eficiente de recursos financieros"
+        ]
+      }
+    ]
+  },
+  {
+    id: 12, nombre: "Aseguramiento de la alta calidad del programa",
+    desc: "Un programa académico de alta calidad desarrolla las condiciones para promover la participación reflexiva de la comunidad en sus procesos de autoevaluación y autorregulación, detectar los aspectos y procesos que requieren ser mejorados.",
+    peso: 6,
+    caracteristicas: [
+      {
+        id: 49, num: "C49",
+        nombre: "Reflexión y participación de la comunidad en la autoevaluación, autorregulación y mejoramiento permanente",
+        desc: "El programa académico evidencia que tiene una cultura de mejoramiento permanente, que aplica criterios y procedimientos para la evaluación periódica y participativa de la comunidad en los procesos de gestión, autoevaluación, autorregulación.",
+        evidencias: [
+          "Proceso de autoevaluación con participación amplia de la comunidad",
+          "Informes de autoevaluación con análisis y planes de mejora",
+          "Cultura de mejoramiento permanente documentada y evidenciada",
+          "Comité de autoevaluación activo con representación de estamentos",
+          "Mecanismos de autorregulación implementados y evaluados"
+        ]
+      },
+      {
+        id: 50, num: "C50",
+        nombre: "Consolidación de información y datos sobre resultados, logros e impactos en el periodo de autoevaluación",
+        desc: "El programa académico demuestra que ha consolidado la información y los datos en el marco del Sistema Interno de Aseguramiento de la Calidad Institucional para soportar los procesos de autoevaluación, autorregulación y del mejoramiento permanente.",
+        evidencias: [
+          "Sistema Interno de Aseguramiento de la Calidad (SIAC) implementado",
+          "Base de datos consolidada con indicadores del programa",
+          "Información cuantitativa y cualitativa sistematizada para autoevaluación",
+          "Indicadores de gestión del programa actualizados y públicos",
+          "Articulación del programa con el SIAC institucional"
+        ]
+      },
+      {
+        id: 51, num: "C51",
+        nombre: "Identificación de los principales resultados, logros e impactos de la cultura de la calidad en el mejoramiento",
+        desc: "El programa académico demuestra la identificación de los principales resultados, logros e impactos y la implementación de las recomendaciones realizadas en los procesos de autoevaluación, consolidando la cultura de la calidad y el mejoramiento permanente.",
+        evidencias: [
+          "Resultados tangibles de procesos anteriores de autoevaluación",
+          "Implementación de planes de mejora con logros verificables",
+          "Reconocimientos o certificaciones de calidad obtenidas",
+          "Mejoras documentadas en indicadores clave del programa",
+          "Impacto de la cultura de calidad en la comunidad académica"
+        ]
+      }
+    ]
+  }
+];
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let currentFactor = 0; // 0..11 = factors; 12 = results
+let radarChart = null;
+const scores = {}; // { charId: { rating, weight, justif, evidencias[] } }
+
+// Init defaults
+FACTORES.forEach(f => {
+  f.caracteristicas.forEach(c => {
+    scores[c.id] = { rating: 0, weight: f.peso / f.caracteristicas.length, justif: '', evidencias: [] };
+  });
+});
+
+// ─────────────────────────────────────────────
+//  BUILD UI
+// ─────────────────────────────────────────────
+function buildNav() {
+  const nav = document.getElementById('factorNav');
+  nav.innerHTML = '';
+  FACTORES.forEach((f, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'factor-btn' + (i === 0 ? ' active' : '');
+    btn.id = 'nav-f' + i;
+    btn.onclick = () => goToFactor(i);
+    const sc = getFactorScore(i);
+    const pill = sc > 0 ? `<span class="f-score ${scoreClass(sc)}">${sc.toFixed(1)}</span>` : '';
+    btn.innerHTML = `<span class="f-num">${f.id}</span><span style="flex:1">${f.nombre}</span>${pill}`;
+    nav.appendChild(btn);
+  });
+}
+
+function buildFactor(idx) {
+  const f = FACTORES[idx];
+  const content = document.getElementById('factorContent');
+  let html = `
+    <div class="factor-header">
+      <h2>Factor ${f.id}. ${f.nombre}</h2>
+      <p>${f.desc}</p>
+      <div class="factor-meta">
+        <span>📋 ${f.caracteristicas.length} características</span>
+        <span>⚖️ Peso referencial: ${f.peso}%</span>
+      </div>
+    </div>
+  `;
+  f.caracteristicas.forEach(c => {
+    const s = scores[c.id];
+    html += buildCharCard(c, s);
+  });
+  content.innerHTML = html;
+
+  // Restore saved state
+  f.caracteristicas.forEach(c => {
+    const s = scores[c.id];
+    if (s.rating > 0) {
+      const radio = document.querySelector(`input[name="r_${c.id}"][value="${s.rating}"]`);
+      if (radio) radio.checked = true;
+      updateCharPill(c.id);
+    }
+    document.getElementById(`w_${c.id}`).value = s.weight.toFixed(1);
+    document.getElementById(`j_${c.id}`).value = s.justif;
+    s.evidencias.forEach(ei => {
+      const cb = document.getElementById(`ev_${c.id}_${ei}`);
+      if (cb) {
+        cb.checked = true;
+        cb.closest('.evidence-item').classList.add('checked');
+      }
+    });
+  });
+
+  // Events
+  f.caracteristicas.forEach(c => {
+    [1,2,3,4,5].forEach(v => {
+      const r = document.querySelector(`input[name="r_${c.id}"][value="${v}"]`);
+      if (r) r.addEventListener('change', () => { scores[c.id].rating = v; updateCharPill(c.id); updateNav(); updateProgress(); });
+    });
+    document.getElementById(`w_${c.id}`).addEventListener('input', e => { scores[c.id].weight = parseFloat(e.target.value) || 0; });
+    document.getElementById(`j_${c.id}`).addEventListener('input', e => { scores[c.id].justif = e.target.value; });
+    c.evidencias.forEach((ev, ei) => {
+      const cb = document.getElementById(`ev_${c.id}_${ei}`);
+      if (cb) cb.addEventListener('change', e => {
+        const item = e.target.closest('.evidence-item');
+        if (e.target.checked) {
+          if (!scores[c.id].evidencias.includes(ei)) scores[c.id].evidencias.push(ei);
+          item.classList.add('checked');
+        } else {
+          scores[c.id].evidencias = scores[c.id].evidencias.filter(x => x !== ei);
+          item.classList.remove('checked');
+        }
+      });
+    });
+  });
+}
+
+function buildCharCard(c, s) {
+  const evList = c.evidencias.map((ev, i) =>
+    `<label class="evidence-item" id="evi_${c.id}_${i}">
+      <input type="checkbox" id="ev_${c.id}_${i}">
+      <span>${ev}</span>
+    </label>`
+  ).join('');
+
+  return `
+  <div class="char-card" id="card_${c.id}">
+    <div class="char-header" onclick="toggleChar(${c.id})">
+      <div class="char-num">${c.num}</div>
+      <div class="char-title">${c.nombre}</div>
+      <div class="char-summary">
+        <span class="char-score-pill" id="pill_${c.id}">Sin calificar</span>
+        <span class="char-chevron">▼</span>
+      </div>
+    </div>
+    <div class="char-body">
+      <div class="char-desc">${c.desc}</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Calificación (1 = No se cumple → 5 = Plenamente)</label>
+          <div class="rating-scale">
+            ${[1,2,3,4,5].map(v => `<input type="radio" name="r_${c.id}" id="r_${c.id}_${v}" value="${v}"><label for="r_${c.id}_${v}">${v}</label>`).join('')}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Ponderación / Peso (%)</label>
+          <input type="number" class="weight-input" id="w_${c.id}" min="0" max="100" step="0.5" value="${(s.weight).toFixed(1)}">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Justificación y estado actual (diagnóstico cualitativo)</label>
+        <textarea class="justif" id="j_${c.id}" placeholder="Describa el estado actual de la característica, avances, brechas y observaciones relevantes..."></textarea>
+      </div>
+      <div class="evidence-section">
+        <label>✅ Evidencias / Aspectos mínimos a cumplir</label>
+        <div class="evidence-list">${evList}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleChar(id) {
+  const card = document.getElementById('card_' + id);
+  card.classList.toggle('open');
+}
+
+function updateCharPill(id) {
+  const s = scores[id];
+  const pill = document.getElementById('pill_' + id);
+  if (!pill) return;
+  if (s.rating === 0) { pill.textContent = 'Sin calificar'; pill.className = 'char-score-pill'; return; }
+  const labels = ['', 'No se cumple', 'Insatisfactorio', 'Aceptable', 'En alto grado', 'Plenamente'];
+  const colors = ['', '#fdecea', '#fef3e2', '#fefce8', '#eafaf1', '#d5f5e3'];
+  const tcolors = ['', '#c0392b', '#e67e22', '#d4ac0d', '#1e8449', '#1e8449'];
+  pill.textContent = `${s.rating} – ${labels[s.rating]}`;
+  pill.style.background = colors[s.rating];
+  pill.style.color = tcolors[s.rating];
+}
+
+function updateNav() {
+  document.querySelectorAll('.factor-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === currentFactor);
+    const sc = getFactorScore(i);
+    const existing = btn.querySelector('.f-score');
+    if (existing) existing.remove();
+    if (sc > 0) {
+      const pill = document.createElement('span');
+      pill.className = 'f-score ' + scoreClass(sc);
+      pill.textContent = sc.toFixed(1);
+      btn.appendChild(pill);
+    }
+  });
+}
+
+function updateProgress() {
+  let filled = 0, total = 0;
+  FACTORES.forEach(f => f.caracteristicas.forEach(c => { total++; if (scores[c.id].rating > 0) filled++; }));
+  const pct = Math.round(filled / total * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ─────────────────────────────────────────────
+//  SCORING
+// ─────────────────────────────────────────────
+function getFactorScore(fi) {
+  const f = FACTORES[fi];
+  let totalW = 0, sumWR = 0;
+  f.caracteristicas.forEach(c => {
+    const s = scores[c.id];
+    if (s.rating > 0) { sumWR += s.rating * s.weight; totalW += s.weight; }
+  });
+  return totalW > 0 ? sumWR / totalW : 0;
+}
+
+function getOverallScore() {
+  let totalW = 0, sumWR = 0;
+  FACTORES.forEach((f, i) => {
+    const fs = getFactorScore(i);
+    if (fs > 0) { sumWR += fs * f.peso; totalW += f.peso; }
+  });
+  return totalW > 0 ? sumWR / totalW : 0;
+}
+
+function scoreClass(s) {
+  if (s >= 4.5) return 'score-high';
+  if (s >= 3.5) return 'score-high';
+  if (s >= 2.5) return 'score-mid';
+  return 'score-low';
+}
+
+function scoreLabel(s) {
+  if (s >= 4.5) return 'Se cumple plenamente';
+  if (s >= 3.5) return 'Se cumple en alto grado';
+  if (s >= 2.5) return 'Se cumple aceptablemente';
+  if (s >= 1.5) return 'Se cumple insatisfactoriamente';
+  if (s > 0)   return 'No se cumple';
+  return 'Sin evaluar';
+}
+
+function scoreColor(s) {
+  if (s >= 4.5) return '#27ae60';
+  if (s >= 3.5) return '#2ecc71';
+  if (s >= 2.5) return '#f1c40f';
+  if (s >= 1.5) return '#e67e22';
+  return '#e74c3c';
+}
+
+// ─────────────────────────────────────────────
+//  NAVIGATION
+// ─────────────────────────────────────────────
+function goToFactor(idx) {
+  currentFactor = idx;
+  document.getElementById('resultsPanel').classList.remove('visible');
+  document.getElementById('factorContent').style.display = 'block';
+  document.getElementById('navBottom').style.display = 'flex';
+  buildFactor(idx);
+  updateNav();
+  document.getElementById('mainContent').scrollTop = 0;
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').textContent = idx === FACTORES.length - 1 ? 'Ver Resultados ▶' : 'Factor siguiente ▶';
+}
+
+function navigate(dir) {
+  const next = currentFactor + dir;
+  if (next < 0) return;
+  if (next >= FACTORES.length) { showResults(); return; }
+  goToFactor(next);
+}
+
+function showResults() {
+  document.getElementById('factorContent').style.display = 'none';
+  document.getElementById('navBottom').style.display = 'none';
+  const panel = document.getElementById('resultsPanel');
+  panel.classList.add('visible');
+  currentFactor = -1;
+  updateNav();
+  renderResults();
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─────────────────────────────────────────────
+//  RESULTS
+// ─────────────────────────────────────────────
+function renderResults() {
+  const overall = getOverallScore();
+  const overallEl = document.getElementById('overallScore');
+  const prog = document.getElementById('programaNombre').value || 'Programa no especificado';
+  const ev = document.getElementById('evaluadorNombre').value || 'Evaluador no especificado';
+  const fecha = document.getElementById('fechaEval').value || new Date().toISOString().split('T')[0];
+  const tipo = document.getElementById('tipoProgramas').value;
+  overallEl.innerHTML = `
+    <div style="font-size:0.75rem;opacity:0.7;margin-bottom:4px">${prog}${tipo ? ' · ' + tipo : ''} &nbsp;|&nbsp; ${ev} &nbsp;|&nbsp; ${fecha}</div>
+    <div class="score-num">${overall > 0 ? overall.toFixed(2) : '–'}</div>
+    <div class="score-label">Puntuación consolidada ponderada (escala 1–5)</div>
+    <div class="score-cat">${scoreLabel(overall)}</div>
+  `;
+
+  // Factor grid
+  const grid = document.getElementById('factorResultsGrid');
+  grid.innerHTML = FACTORES.map((f, i) => {
+    const sc = getFactorScore(i);
+    const pct = sc / 5 * 100;
+    const col = scoreColor(sc);
+    return `
+      <div class="factor-result-item">
+        <div class="fr-label">F${f.id}. ${f.nombre.substring(0, 45)}${f.nombre.length > 45 ? '…' : ''}</div>
+        <div class="fr-score" style="color:${col}">
+          ${sc > 0 ? sc.toFixed(2) : '–'}
+          <div class="fr-bar"><div class="fr-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Radar
+  buildRadar();
+}
+
+function buildRadar() {
+  const labels = FACTORES.map(f => `F${f.id}`);
+  const data = FACTORES.map((_, i) => { const s = getFactorScore(i); return s > 0 ? s : 0; });
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  if (radarChart) radarChart.destroy();
+  radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Puntuación por factor',
+        data,
+        borderColor: '#2471a3',
+        backgroundColor: 'rgba(36,113,163,0.15)',
+        pointBackgroundColor: data.map(v => scoreColor(v)),
+        pointRadius: 5,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0, max: 5,
+          ticks: { stepSize: 1, font: { size: 11 } },
+          pointLabels: { font: { size: 12, weight: 'bold' } }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const v = ctx.raw;
+              const f = FACTORES[ctx.dataIndex];
+              return ` ${f.nombre}: ${v > 0 ? v.toFixed(2) : 'Sin evaluar'}`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────
+//  EXPORT
+// ─────────────────────────────────────────────
+function exportCSV() {
+  const prog = document.getElementById('programaNombre').value;
+  const tipo = document.getElementById('tipoProgramas').value;
+  const ev = document.getElementById('evaluadorNombre').value;
+  const fecha = document.getElementById('fechaEval').value;
+  let rows = [['Programa', 'Tipo_Programa', 'Evaluador', 'Fecha', 'Factor_ID', 'Factor', 'Caract_ID', 'Caracteristica', 'Calificacion', 'Peso', 'Score_Ponderado', 'Evidencias_Marcadas', 'Justificacion']];
+  FACTORES.forEach((f, fi) => {
+    const fscore = getFactorScore(fi).toFixed(2);
+    f.caracteristicas.forEach(c => {
+      const s = scores[c.id];
+      const evCount = s.evidencias.length + '/' + c.evidencias.length;
+      rows.push([
+        `"${prog}"`, `"${tipo}"`, `"${ev}"`, fecha, f.id, `"${f.nombre}"`,
+        c.id, `"${c.nombre}"`, s.rating || '', s.weight.toFixed(1),
+        s.rating > 0 ? (s.rating * s.weight / 100).toFixed(3) : '',
+        evCount, `"${s.justif.replace(/"/g, '""')}"`
+      ]);
+    });
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  download('diagnostico_cesu01_' + (prog || 'UNIPAZ') + '.csv', csv, 'text/csv');
+  toast('CSV descargado correctamente ✓');
+}
+
+function exportJSON() {
+  const prog = document.getElementById('programaNombre').value;
+  const tipo = document.getElementById('tipoProgramas').value;
+  const ev = document.getElementById('evaluadorNombre').value;
+  const fecha = document.getElementById('fechaEval').value;
+  const data = {
+    meta: { programa: prog, tipo_programa: tipo, evaluador: ev, fecha, modelo: 'Acuerdo 01 de 2025 – CESU', institucion: 'UNIPAZ' },
+    scoreGeneral: getOverallScore(),
+    factores: FACTORES.map((f, i) => ({
+      id: f.id, nombre: f.nombre, peso: f.peso,
+      scorePromedio: parseFloat(getFactorScore(i).toFixed(3)),
+      caracteristicas: f.caracteristicas.map(c => {
+        const s = scores[c.id];
+        return {
+          id: c.id, nombre: c.nombre,
+          calificacion: s.rating, peso: s.weight,
+          justificacion: s.justif,
+          evidencias_marcadas: s.evidencias.map(ei => c.evidencias[ei]),
+          total_evidencias: c.evidencias.length
+        };
+      })
+    }))
+  };
+  download('diagnostico_cesu01_' + (prog || 'UNIPAZ') + '.json', JSON.stringify(data, null, 2), 'application/json');
+  toast('JSON descargado correctamente ✓');
+}
+
+function download(name, content, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─────────────────────────────────────────────
+//  THEME
+// ─────────────────────────────────────────────
+function toggleTheme() {
+  const t = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.body.setAttribute('data-theme', t);
+  const btn = document.querySelector('.btn-icon[onclick="toggleTheme()"]');
+  btn.textContent = t === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro';
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('fechaEval').value = new Date().toISOString().split('T')[0];
+  buildNav();
+  goToFactor(0);
+  updateProgress();
+});
+</script>
+</body>
+</html>
